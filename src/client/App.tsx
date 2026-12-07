@@ -40,11 +40,6 @@ export function App() {
   // The hash holds the tab name. Fall back to the first tab if it no longer exists.
   const current = active && names.includes(active) ? active : (names[0] ?? null);
 
-  const handleTabChange = (value: string | null) => {
-    setActive(value);
-    window.location.hash = value ? encodeURIComponent(value) : "";
-  };
-
   return (
     <AppShell header={{ height: 56 }} padding="md">
       <AppShell.Header>
@@ -72,10 +67,20 @@ export function App() {
         ) : tabs.length === 0 ? (
           <Text c="dimmed">No tabs yet — a refresh may be in progress. This view updates when it finishes.</Text>
         ) : (
-          <Tabs value={current} onChange={handleTabChange} keepMounted={false}>
+          // Each tab is a real link to its hash, so it can be opened in a new
+          // browser tab. The hash is the source of truth: a plain click
+          // navigates to it and the hashchange listener switches tabs. There is
+          // no onChange, because Mantine also calls it on a modified click
+          // (e.g. ctrl+click), which should not switch the current page's tab.
+          <Tabs value={current} keepMounted={false}>
             <Tabs.List>
               {tabs.map((t) => (
-                <Tabs.Tab key={t.index} value={t.name}>
+                <Tabs.Tab
+                  key={t.index}
+                  value={t.name}
+                  component="a"
+                  renderRoot={(props) => <a {...props} href={`#${encodeURIComponent(t.name)}`} />}
+                >
                   {t.name}
                 </Tabs.Tab>
               ))}
